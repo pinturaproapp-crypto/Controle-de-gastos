@@ -36,6 +36,7 @@ h2{font-size:13px;margin:0 0 6px}
     <input type="file" id="arq" accept=".json,application/json,text/plain">
     <label class="ck"><input type="checkbox" id="oA" checked><span>Remover linhas repetidas idênticas</span></label>
     <label class="ck"><input type="checkbox" id="oB" checked><span>Padronizar o código das cores Fiat já confirmadas no catálogo (249, 806, 178, 978, 979, 619, 301B, 692A, 707), de 2017 em diante</span></label>
+    <label class="ck"><input type="checkbox" id="oC" checked><span>Aplicar as correções recomendadas: Strada antiga com o mesmo código da Fiat (249, 806, 178), "Bianco" vira "Branco", tipos de Summit/Satin Steel/Switchblade/Silverstone, Honda Modern Steel e Outlander Orient Red</span></label>
     <button id="go" disabled>Limpar</button>
     <div class="msg" id="msg">Escolha o arquivo para começar.</div>
   </div>
@@ -64,6 +65,10 @@ const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\
 const FIAT = {"branco banchisa":"249","bianco banchisa":"249","preto vulcano":"806","vermelho alpine":"178","vermelho montecarlo":"978","cinza silverstone":"979","prata bari":"619","cinza tellurium":"301B","cinza scandium":"692A","branco kalahari":"707"};
 // Palavra no nome da cor -> grupo esperado no campo "cor"
 const PALAVRAS = [["vermelho","Vermelho"],["red","Vermelho"],["rosso","Vermelho"],["azul","Azul"],["blue","Azul"],["branco","Branco"],["white","Branco"],["bianco","Branco"],["preto","Preto"],["black","Preto"],["verde","Verde"],["green","Verde"],["cinza","Cinza"],["grey","Cinza"],["gray","Cinza"],["prata","Prata"],["silver","Prata"]];
+
+// Nomes genéricos (ex.: "Silver", "Red") são tons diferentes com o mesmo nome: não é erro
+const GENERICOS = new Set(["silver","red","white","grey","gray","black","blue","green","beige","orange","brown","branco","preto","prata","cinza","azul","vermelho","verde"]);
+const grupoCor = n => { const p = PALAVRAS.find(([w]) => new RegExp('\\b' + w + '\\b').test(n)); return p ? p[1] : null; };
 
 let linhas = null, saida = '', relatorio = '';
 
@@ -94,6 +99,8 @@ $('go').addEventListener('click', () => {
   if (!linhas) return;
   const antes = linhas.length;
   let work = linhas.map(r => Object.assign({}, r));
+  const comboKey = r => [r.marca, r.modelo, r.ano, norm(r.nome_cor)].join(' | ');
+  let combosAntes;
 
   // 1) validação (só avisa, nunca apaga por isso)
   const invalidos = [];
@@ -113,6 +120,26 @@ $('go').addEventListener('click', () => {
     }
   });
 
+  // 2b) correções recomendadas (cada uma vai para o relatório)
+  const ajustes = [];
+  if ($('oC').checked) {
+    const FIAT_ANTIGO = {"branco banchisa":"249","bianco banchisa":"249","preto vulcano":"806","vermelho alpine":"178"};
+    const TIPO = {"chevrolet|branco summit":"Sólida","chevrolet|cinza satin steel":"Metálica","chevrolet|prata switchblade":"Metálica","fiat|cinza silverstone":"Metálica"};
+    work.forEach(r => {
+      const n = norm(r.nome_cor), id = r.marca + ' ' + r.modelo + ' ' + r.ano + ' ' + r.nome_cor;
+      if (r.marca === 'Fiat' && Number(r.ano) < 2017) {
+        const c = FIAT_ANTIGO[n];
+        if (c && r.codigo !== c) { ajustes.push(id + ': código ' + r.codigo + ' → ' + c); r.codigo = c; trocas++; }
+      }
+      if (r.marca === 'Fiat' && n === 'bianco banchisa') { ajustes.push(id + ': nome → Branco Banchisa'); r.nome_cor = 'Branco Banchisa'; }
+      const t = TIPO[norm(r.marca) + '|' + n];
+      if (t && r.tipo !== t) { ajustes.push(id + ': tipo ' + r.tipo + ' → ' + t); r.tipo = t; }
+      if (r.marca === 'Honda' && n === 'modern steel metallic' && r.codigo === 'NH-830M') { ajustes.push(id + ': código NH-830M → NH-797M'); r.codigo = 'NH-797M'; trocas++; }
+      if (r.marca === 'Mitsubishi' && r.modelo === 'Outlander' && n === 'orient red metallic' && r.cor === 'Preto') { ajustes.push(id + ': cor Preto → Vermelho (e o hex ficou vermelho)'); r.cor = 'Vermelho'; r.hex = '#8B1A1A'; }
+    });
+  }
+  combosAntes = new Set(work.map(comboKey));
+
   // 3) remover linhas idênticas
   let removidas = 0; const removLista = [];
   if ($('oA').checked) {
@@ -126,15 +153,15 @@ $('go').addEventListener('click', () => {
 
   // 4) itens para você decidir (não são alterados automaticamente)
   const g = {};
-  work.forEach(r => { const k = [r.marca, r.modelo, r.ano, norm(r.nome_cor)].join(' | '); (g[k] = g[k] || new Set()).add(r.codigo); });
+  work.forEach(r => { if (GENERICOS.has(norm(r.nome_cor))) return; const k = [r.marca, r.modelo, r.ano, norm(r.nome_cor)].join(' | '); (g[k] = g[k] || new Set()).add(r.codigo); });
   const doisCodigos = Object.entries(g).filter(([k, s]) => s.size > 1).map(([k, s]) => k + '  →  ' + [...s].join('  /  '));
 
   const h = {};
   work.forEach(r => { const k = r.marca + ' | ' + r.codigo; (h[k] = h[k] || new Set()).add(norm(r.nome_cor)); });
-  const mesmoCodigo = Object.entries(h).filter(([k, s]) => s.size > 1).map(([k, s]) => k + '  →  ' + [...s].join('  /  '));
+  const mesmoCodigo = Object.entries(h).filter(([k, s]) => new Set([...s].map(grupoCor).filter(Boolean)).size > 1).map(([k, s]) => k + '  →  ' + [...s].join('  /  '));
 
   const t = {};
-  work.forEach(r => { const k = r.marca + ' | ' + norm(r.nome_cor); t[k] = t[k] || {}; t[k][r.tipo] = (t[k][r.tipo] || 0) + 1; });
+  work.forEach(r => { if (GENERICOS.has(norm(r.nome_cor))) return; const k = r.marca + ' | ' + norm(r.nome_cor); t[k] = t[k] || {}; t[k][r.tipo] = (t[k][r.tipo] || 0) + 1; });
   const tipoDif = Object.entries(t).filter(([k, o]) => Object.keys(o).length > 1).map(([k, o]) => k + '  →  ' + Object.entries(o).map(([a, b]) => a + ' ×' + b).join(', '));
 
   const nomeCor = []; const vistoNC = new Set();
@@ -142,6 +169,15 @@ $('go').addEventListener('click', () => {
     const n = norm(r.nome_cor); const p = PALAVRAS.find(([w]) => new RegExp('\\b' + w + '\\b').test(n));
     if (p && r.cor && p[1] !== r.cor) { const k = r.marca + ' ' + r.modelo + ' ' + r.nome_cor + ' (cor: ' + r.cor + ')'; if (!vistoNC.has(k)) { vistoNC.add(k); nomeCor.push(k); } }
   });
+
+  // 4b) trava: nenhuma combinação marca/modelo/ano/cor pode sumir
+  const combosDepois = new Set(work.map(comboKey));
+  const sumiram = [...combosAntes].filter(k => !combosDepois.has(k));
+  if (sumiram.length) {
+    $('res').hidden = true;
+    $('msg').textContent = 'Parei: a limpeza faria sumir ' + sumiram.length + ' combinação(ões) de marca/modelo/ano/cor. Nenhum arquivo foi gerado. Exemplo: ' + sumiram[0];
+    return;
+  }
 
   // 5) gerar o arquivo (uma linha por cor, igual ao original)
   saida = '[\n' + work.map(r => JSON.stringify(r)).join(',\n') + '\n]\n';
@@ -151,6 +187,7 @@ $('go').addEventListener('click', () => {
   const rep = $('rep'); rep.replaceChildren(
     lista('Linhas removidas (repetidas idênticas)', removLista, 'Nenhuma.'),
     lista('Códigos Fiat padronizados', trocasLista, 'Nenhum.'),
+    lista('Correções recomendadas aplicadas', ajustes, 'Nenhuma.'),
     lista('Linhas com problema de formato', invalidos, 'Tudo certo.'),
     lista('Para você decidir: mesma cor/ano com mais de um código', doisCodigos, 'Nenhum.'),
     lista('Para você decidir: mesmo código em cores diferentes (mesma marca)', mesmoCodigo, 'Nenhum.'),
@@ -158,9 +195,9 @@ $('go').addEventListener('click', () => {
     lista('Para você decidir: nome da cor não combina com o campo "cor"', nomeCor, 'Nenhum.')
   );
   relatorio = 'RELATÓRIO cores.json\nlinhas antes: ' + antes + '\nlinhas depois: ' + work.length + '\nremovidas: ' + removidas + '\ncódigos trocados: ' + trocas + '\n\n' +
-    [['REMOVIDAS', removLista], ['CÓDIGOS PADRONIZADOS', trocasLista], ['FORMATO', invalidos], ['MESMA COR/ANO COM MAIS DE UM CÓDIGO', doisCodigos], ['MESMO CÓDIGO EM CORES DIFERENTES', mesmoCodigo], ['TIPOS DIFERENTES', tipoDif], ['NOME x COR', nomeCor]]
+    [['REMOVIDAS', removLista], ['CÓDIGOS PADRONIZADOS', trocasLista], ['CORREÇÕES RECOMENDADAS', ajustes], ['FORMATO', invalidos], ['MESMA COR/ANO COM MAIS DE UM CÓDIGO', doisCodigos], ['MESMO CÓDIGO EM CORES DIFERENTES', mesmoCodigo], ['TIPOS DIFERENTES', tipoDif], ['NOME x COR', nomeCor]]
       .map(([n, l]) => '== ' + n + ' (' + l.length + ') ==\n' + (l.join('\n') || 'nenhum')).join('\n\n') + '\n';
-  $('res').hidden = false; $('msg').textContent = 'Pronto. Confira o relatório antes de usar o arquivo novo.';
+  $('res').hidden = false; $('msg').textContent = 'Pronto. Nenhuma combinação de marca/modelo/ano/cor foi perdida (' + combosDepois.size + ' combinações mantidas). Confira o relatório antes de usar o arquivo novo.';
 });
 
 function baixar(nome, texto, tipo){

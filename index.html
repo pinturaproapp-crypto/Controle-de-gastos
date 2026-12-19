@@ -683,6 +683,35 @@ html[data-theme] .shop-btn{font-size:11px}
 }
 #brandsPage .searchbox{margin:4px 10px 8px}
 #productsPage .big-brand{padding:8px 10px 12px}
+
+/* ===== ORÇAMENTO POR VOZ: recurso local e sem API paga ===== */
+#voiceQuotePage{padding:12px 12px 90px;overflow-y:auto}
+.vq-card{background:var(--rs-bg);border:1px solid var(--rs-line);border-radius:18px;padding:14px;margin-bottom:12px}
+.vq-intro{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.vq-mic-icon{width:46px;height:46px;border-radius:14px;background:var(--ac-soft);display:flex;align-items:center;justify-content:center;font-size:23px}
+.vq-intro b,.vq-section-title{display:block;font-size:15px}
+.vq-intro small{display:block;color:var(--muted);font-size:11px;line-height:1.4;margin-top:4px}
+.vq-mic,.vq-secondary{width:100%;min-height:46px;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+.vq-mic{background:var(--ac);color:var(--on)}
+.vq-mic.listening{background:#b4232d;color:#fff;animation:vqPulse 1.2s infinite}
+.vq-secondary{background:var(--cc-sf2);color:var(--text);border:1px solid var(--rs-line);margin-top:8px}
+.vq-status{font-size:11px;color:var(--muted);text-align:center;padding:9px 2px}
+.vq-label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin:12px 0 5px}
+.vq-input{display:block;width:100%;border:1px solid var(--rs-line);border-radius:11px;background:var(--input-bg);color:var(--text);padding:11px;font:inherit;font-size:14px;resize:vertical}
+.vq-total{display:flex;justify-content:space-between;align-items:center;border-radius:13px;background:var(--cc-sf2);padding:14px;margin-top:14px;font-size:13px}
+.vq-total strong{font-size:22px;font-variant-numeric:tabular-nums}
+.vq-foot{font-size:11px;line-height:1.5;color:var(--muted);padding:0 4px 16px}
+@keyframes vqPulse{50%{box-shadow:0 0 0 6px rgba(180,35,45,.16)}}
+@media print{
+  body.vq-printing *{visibility:hidden!important}
+  body.vq-printing #voiceQuotePage,body.vq-printing #voiceQuotePage *{visibility:visible!important}
+  body.vq-printing #voiceQuotePage{position:absolute;inset:0;width:100%;height:auto;overflow:visible;padding:20px;background:#fff!important;color:#111!important}
+  body.vq-printing #voiceQuotePage .header,body.vq-printing #voiceQuotePage .vq-intro,body.vq-printing #voiceQuotePage #vqStart,body.vq-printing #voiceQuotePage #vqBuild,body.vq-printing #voiceQuotePage #vqRecalc,body.vq-printing #voiceQuotePage #vqPrint,body.vq-printing #voiceQuotePage .vq-status,body.vq-printing #voiceQuotePage .vq-foot{display:none!important}
+  body.vq-printing #voiceQuotePage .vq-card{background:#fff!important;border:1px solid #ddd!important;break-inside:avoid}
+  body.vq-printing #voiceQuotePage .vq-input{background:#fff!important;color:#111!important;border:0!important;padding:3px 0}
+  body.vq-printing #voiceQuotePage .vq-label{color:#555!important}
+  body.vq-printing #voiceQuotePage .vq-total{background:#f2f2f2!important;color:#111!important}
+}
 </style>
 </head>
 <body>
@@ -916,6 +945,30 @@ html[data-theme] .shop-btn{font-size:11px}
 </section>
 
 <section class="page" id="checklistPage"></section>
+
+<section class="page" id="voiceQuotePage">
+  <div class="header"><button class="back" data-action="back" aria-label="Voltar">‹</button><div class="title">Orçamento por voz</div></div>
+  <div class="vq-card">
+    <div class="vq-intro"><div class="vq-mic-icon">🎙️</div><div><b>Fale seu orçamento</b><small>Ex.: Gol 2018, para-choque R$ 450, capô R$ 600.</small></div></div>
+    <button type="button" class="vq-mic" id="vqStart">🎙️ Começar a falar</button>
+    <div class="vq-status" id="vqStatus" aria-live="polite">Toque no microfone e fale naturalmente.</div>
+    <label class="vq-label" for="vqTranscript">Texto reconhecido (pode corrigir)</label>
+    <textarea id="vqTranscript" class="vq-input" rows="4" placeholder="O que você falar aparecerá aqui. Se preferir, digite o orçamento."></textarea>
+    <button type="button" class="vq-secondary" id="vqBuild">Organizar orçamento</button>
+  </div>
+  <div class="vq-card">
+    <b class="vq-section-title">Dados do orçamento</b>
+    <label class="vq-label" for="vqClient">Cliente</label><input id="vqClient" class="vq-input" placeholder="Nome do cliente">
+    <label class="vq-label" for="vqVehicle">Veículo</label><input id="vqVehicle" class="vq-input" placeholder="Marca, modelo e ano">
+    <label class="vq-label" for="vqItemsText">Peças, serviços e valores (uma linha por item)</label>
+    <textarea id="vqItemsText" class="vq-input" rows="6" placeholder="Para-choque dianteiro - 450&#10;Capô - 600&#10;Polimento - 150"></textarea>
+    <label class="vq-label" for="vqNotes">Observações</label><textarea id="vqNotes" class="vq-input" rows="2" placeholder="Prazo, condições e observações"></textarea>
+    <div class="vq-total"><span>Total do orçamento</span><strong id="vqTotal">R$ 0,00</strong></div>
+    <button type="button" class="vq-secondary" id="vqRecalc">Atualizar total</button>
+    <button type="button" class="vq-mic" id="vqPrint">Gerar orçamento / Salvar em PDF</button>
+  </div>
+  <p class="vq-foot">O reconhecimento de voz é gratuito e depende do suporte do navegador e da conexão. Revise os dados e valores antes de entregar ao cliente.</p>
+</section>
 
 <nav class="nav" id="nav">
   <button class="active" data-page="homePage">
@@ -1271,7 +1324,9 @@ function renderHome(){
   const dot=document.createElement("span"); dot.id="shopDot"; dot.className="tile-dot"; dot.style.display="none"; dot.textContent="Novo"; shop.appendChild(dot);
   const cores=tile("a","sm","#B79CFF",DOTS,"Cores","Código da tinta"); cores.href="pesquisa.html";
   const checklist=tile("button","wide row","#7ED38C",CHK,"Checklist & OS","Funilaria e ordem de serviço"); checklist.addEventListener("click",()=>navigate("checklistPage"));
-  grid.append(calc,shop,cores,checklist);
+  const quote=tile("button","wide row","#D8D8DE",ico('<path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 19h14"/>'),"Orçamento por voz","Monte orçamento falando e salve em PDF");
+  quote.addEventListener("click",()=>navigate("voiceQuotePage"));
+  grid.append(calc,shop,cores,checklist,quote);
 }
 
 /* ===== JANELAS DO APP (no lugar de confirm/alert e do seletor nativo) ===== */
@@ -1842,5 +1897,100 @@ document.getElementById("btnExcluirConta").onclick = async () => {
   }, true);
 })();
 </script>
+
+<script>
+/* ===== ORÇAMENTO POR VOZ: Web Speech API nativa, sem chave e sem cobrança ===== */
+(function(){
+  const $v = id => document.getElementById(id);
+  let recognition = null;
+  let finalTranscript = "";
+  function moeda(n){return Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+  function limparTexto(t){return String(t||"").replace(/\s+/g," ").trim();}
+  function numeroDoValor(raw){
+    let v=String(raw||"").replace(/[R$\s]/g,"");
+    if(v.includes(",")) v=v.replace(/\./g,"").replace(",",".");
+    else if((v.match(/\./g)||[]).length>1) v=v.replace(/\./g,"");
+    const n=Number(v); return Number.isFinite(n)?n:0;
+  }
+  function organizarTexto(texto){
+    const t=limparTexto(texto); if(!t)return;
+    const ano=t.match(/\b(19\d{2}|20\d{2})\b/);
+    const vm=t.match(/\b(?:gol|polo|voyage|saveiro|fox|crossfox|onix|prisma|corsa|celta|cruze|tracker|argo|uno|palio|siena|strada|toro|kwid|sandero|logan|duster|hb20|creta|civic|city|corolla|hilux|ranger|ka|fiesta|ecosport|compass|renegade)\b[^,.]*/i);
+    let veiculo=vm?limparTexto(vm[0]).slice(0,65):"";
+    if(ano&&veiculo&&!veiculo.includes(ano[0]))veiculo+=" "+ano[0];
+    else if(ano&&!veiculo)veiculo=ano[0];
+    if(veiculo)$v("vqVehicle").value=veiculo;
+    // Retira ano do veículo antes de procurar preços; preserva vírgula decimal em valores com R$.
+    const semAno=t.replace(/\b(?:19|20)\d{2}\b/g," ").replace(/(R\$\s*\d{1,3}(?:\.\d{3})*),(\d{2})/g,"$1.$2");
+    const partes=semAno.split(/[,;]|\be também\b|\bmais\b/).map(limparTexto).filter(Boolean);
+    const linhas=[];
+    partes.forEach(parte=>{
+      const m=parte.match(/(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*(?:[,.]\d{1,2})?|\d+(?:[,.]\d{1,2})?)(?:\s*reais?)?/i);
+      if(!m)return;
+      const valor=numeroDoValor(m[1]); if(valor<=0)return;
+      const nome=limparTexto(parte.replace(m[0],"").replace(/\b(?:reais?)\b/ig,"").replace(/^[\s:.-]+|[\s:.-]+$/g,""));
+      if(!nome)return;
+      linhas.push(nome+" - "+valor.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}));
+    });
+    if(linhas.length)$v("vqItemsText").value=linhas.join("\n");
+    atualizarTotal();
+  }
+  function atualizarTotal(){
+    let total=0;
+    ($v("vqItemsText").value||"").split(/\n/).forEach(l=>{
+      const m=l.match(/(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)(?:\s*reais?)?\s*$/i);
+      if(m)total+=numeroDoValor(m[1]);
+    });
+    $v("vqTotal").textContent=moeda(total); return total;
+  }
+  function pararVoz(){
+    $v("vqStart").classList.remove("listening");
+    $v("vqStart").textContent="🎙️ Começar a falar";
+  }
+  function iniciarVoz(){
+    const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!Speech){$v("vqStatus").textContent="Este navegador não oferece reconhecimento de voz. Você pode digitar o orçamento no campo acima.";return;}
+    if(recognition){try{recognition.stop()}catch(e){}}
+    recognition=new Speech(); recognition.lang="pt-BR"; recognition.continuous=true; recognition.interimResults=true; finalTranscript="";
+    $v("vqStart").classList.add("listening"); $v("vqStart").textContent="■ Parar gravação";
+    $v("vqStatus").textContent="Estou ouvindo... fale os serviços e os valores.";
+    recognition.onresult=event=>{
+      let parcial="";
+      for(let i=event.resultIndex;i<event.results.length;i++){
+        const texto=event.results[i][0].transcript;
+        if(event.results[i].isFinal)finalTranscript+=texto+", ";else parcial+=texto;
+      }
+      $v("vqTranscript").value=(finalTranscript+parcial).trim();
+    };
+    recognition.onerror=event=>{
+      $v("vqStatus").textContent=event.error==="not-allowed"?"Permita o acesso ao microfone nas configurações do navegador.":"Não foi possível reconhecer a fala. Tente novamente ou digite o texto.";
+      pararVoz();
+    };
+    recognition.onend=()=>{
+      pararVoz();
+      if($v("vqTranscript").value.trim())$v("vqStatus").textContent="Fala concluída. Confira o texto e toque em Organizar orçamento.";
+    };
+    try{recognition.start()}catch(e){$v("vqStatus").textContent="Não foi possível iniciar o microfone. Tente novamente.";pararVoz();}
+  }
+  function imprimir(){
+    atualizarTotal(); document.body.classList.add("vq-printing"); window.print();
+    setTimeout(()=>document.body.classList.remove("vq-printing"),700);
+  }
+  document.addEventListener("DOMContentLoaded",()=>{
+    $v("vqStart").addEventListener("click",()=>{
+      if(recognition&&$v("vqStart").classList.contains("listening")){
+        try{recognition.stop()}catch(e){} pararVoz();
+        $v("vqStatus").textContent="Gravação parada. Toque em Organizar orçamento.";
+      }else iniciarVoz();
+    });
+    $v("vqBuild").addEventListener("click",()=>organizarTexto($v("vqTranscript").value));
+    $v("vqRecalc").addEventListener("click",atualizarTotal);
+    $v("vqItemsText").addEventListener("input",atualizarTotal);
+    $v("vqPrint").addEventListener("click",imprimir);
+    window.addEventListener("afterprint",()=>document.body.classList.remove("vq-printing"));
+  });
+})();
+</script>
+
 </body>
 </html>

@@ -10,105 +10,127 @@
 @media (prefers-color-scheme: light){
   :root{--bg:#fafafa;--card:#fff;--line:#e2e2e6;--text:#141418;--muted:#666670;--field:#fff;--ac:#18181B;--on:#fff;--warn:#b8860b;--warnbg:#fff8dc;--red:#c0392b;--ok:#15803d}
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:14px}
-.wrap{max-width:480px;margin:0 auto;padding:14px 12px 60px}
-h1{font-size:19px;margin:6px 2px 4px}
-.sub{font-size:12px;color:var(--muted);line-height:1.5;margin:0 2px 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
-.h{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px}
-.dica{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px}
-.dica b{color:var(--text)}
-.mic{width:100%;height:54px;border:0;border-radius:27px;background:var(--ac);color:var(--on);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
-.mic.on{background:var(--red);color:#fff;animation:p 1.2s infinite}
-@keyframes p{50%{box-shadow:0 0 0 8px rgba(229,68,58,.18)}}
-.status{font-size:12px;color:var(--muted);text-align:center;margin:8px 0;min-height:16px;line-height:1.4}
-.linha{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:2px 0 8px}
-label.l{display:block;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;margin:10px 0 4px;letter-spacing:.3px}
-input[type=text],input[type=tel],textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:14px;padding:0 10px;height:38px}
-textarea{height:auto;min-height:84px;padding:9px 10px;resize:vertical;line-height:1.4}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{height:42px;border-radius:21px;border:1px solid var(--text);background:transparent;color:var(--text);font:inherit;font-weight:700;font-size:13px;padding:0 14px;cursor:pointer}
-.btn.p{background:var(--ac);color:var(--on);border:0}
-.btn.w{width:100%}
-.rowb{display:flex;gap:8px;margin-top:10px}
-.rowb .btn{flex:1}
-.it{display:grid;grid-template-columns:1fr 96px 34px;gap:6px;margin-bottom:6px}
-.it input{height:38px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:13px}
+.app{max-width:480px;margin:0 auto;padding-bottom:30px}
+.tela{display:none}.tela.on{display:block}
+.top{display:flex;align-items:center;gap:10px;padding:16px 14px 8px}
+.back{width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0}
+.ttl{font-weight:700;font-size:16px}
+.sub{font-size:11px;color:var(--muted);margin-top:1px}
+.wrap{padding:6px 12px 0;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.h{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:1.4fr 1fr;gap:6px}
+.row2.eq{grid-template-columns:1fr 1fr}
+.f label{display:block;font-size:9.5px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:2px}
+input[type=text],input[type=tel],textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:13px;padding:0 8px;height:30px}
+textarea{height:auto;min-height:90px;padding:8px;resize:vertical;line-height:1.45;font-size:14px}
+.it{display:grid;grid-template-columns:1fr 92px 26px;gap:6px;align-items:center;margin-bottom:6px}
+.it input{height:32px}
 .it .v{text-align:right}
-.it .x{height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:14px;cursor:pointer}
+.it .x{width:26px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
 .it.warn input{border-color:var(--warn);background:var(--warnbg)}
-.aviso{font-size:11.5px;color:var(--warn);margin:-2px 0 8px 2px}
-.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
-.tot span{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.it.warn .v::placeholder{color:var(--warn);font-weight:700;font-size:11px;opacity:1}
+.aviso{font-size:11px;color:var(--warn);margin:-2px 0 6px 2px}
+.add{height:32px;border-radius:16px;border:1px solid var(--line);background:var(--field);color:var(--text);display:inline-flex;align-items:center;padding:0 14px;font:inherit;font-size:12px;cursor:pointer;margin-top:2px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.tot span{font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.4px}
 .tot b{font-size:26px;font-variant-numeric:tabular-nums}
 .seg{display:flex;gap:4px}
-.seg button{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--muted);font:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.seg button{flex:1;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .seg button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
-#img{width:100%;border:1px solid var(--line);border-radius:10px;display:none;background:#fff}
-.rel{font-size:12px;white-space:pre-wrap;word-break:break-word;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;line-height:1.5;margin:8px 0}
-details summary{cursor:pointer;font-weight:700;font-size:13px}
-.ok{color:var(--ok)}.bad{color:var(--red)}
+.fala{font-size:12px;color:var(--muted);line-height:1.5;min-height:18px}
+.fala b{color:var(--text)}
+.btns{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;padding:12px 12px 4px}
+.btn{height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:13px;cursor:pointer;border:1px solid var(--text);background:transparent;color:var(--text)}
+.btn.p{background:var(--ac);color:var(--on);border:0}
+.btn.w{width:100%}
+.mic{display:block;margin:6px auto 4px;width:112px;height:112px;border-radius:50%;border:0;background:var(--ac);color:var(--on);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.mic.on{background:var(--red);color:#fff;animation:p 1.2s infinite}
+@keyframes p{50%{box-shadow:0 0 0 12px rgba(229,68,58,.2)}}
+.status{font-size:12px;color:var(--muted);text-align:center;line-height:1.45;min-height:36px;padding:6px 4px}
+.status .bad{color:var(--red);font-weight:700}
+.dica{font-size:12px;color:var(--muted);line-height:1.55}
+.dica b{color:var(--text)}
+.ajuda{display:none;font-size:12px;line-height:1.6;color:var(--muted);margin-top:6px;border:1px solid var(--warn);border-radius:10px;padding:8px 10px;background:var(--warnbg)}
+.ajuda b{color:var(--text)}
+#img{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block}
+.rel{font-size:11.5px;white-space:pre-wrap;word-break:break-word;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;line-height:1.55;margin:8px 0;color:var(--text)}
+details summary{cursor:pointer;font-weight:700;font-size:12px;color:var(--muted)}
+.linha{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:8px 0 2px}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>Teste: orçamento por voz</h1>
-<p class="sub">Página de teste, separada do app. Nada é salvo nem enviado por nós. A voz é reconhecida pelo navegador (no Android, pelo serviço de voz do Google).</p>
+<div class="app">
 
-<div class="card">
-  <p class="h">1. Fale o orçamento</p>
-  <p class="dica">Fale como uma lista, <b>com uma pausa</b> entre cada parte:<br><b>cliente João, carro Gol branco, placa ABC1D23, para-choque dianteiro 650, capô 200, farol direito 480</b></p>
-  <button type="button" class="mic" id="mic">Gravar</button>
-  <div class="status" id="status">Toque em Gravar e fale.</div>
-  <div class="linha"><input type="checkbox" id="cont"><label for="cont">Ouvir sem parar (teste se o celular repete trechos)</label></div>
-  <label class="l" for="texto">Texto reconhecido (pode corrigir ou digitar)</label>
-  <textarea id="texto" placeholder="O que você falar aparece aqui."></textarea>
-  <div class="rowb"><button type="button" class="btn" id="limpar">Limpar</button><button type="button" class="btn p" id="organizar">Organizar</button></div>
-</div>
-
-<div class="card">
-  <p class="h">2. Confira o orçamento</p>
-  <div class="g2">
-    <div><label class="l" for="cliente">Cliente</label><input type="text" id="cliente"></div>
-    <div><label class="l" for="tel">Telefone</label><input type="tel" id="tel"></div>
-    <div><label class="l" for="veic">Veículo</label><input type="text" id="veic"></div>
-    <div><label class="l" for="placa">Placa</label><input type="text" id="placa"></div>
+<!-- TELA 1: falar -->
+<div class="tela on" id="t1">
+  <div class="top"><div><div class="ttl">Orçamento por voz</div><div class="sub">Página de teste, separada do app</div></div></div>
+  <div class="wrap">
+    <div class="card">
+      <div class="h">Toque e fale</div>
+      <button type="button" class="mic" id="mic">Gravar</button>
+      <div class="status" id="status">Toque em Gravar e fale o orçamento.</div>
+      <div class="ajuda" id="ajuda"></div>
+      <div class="dica">Fale como uma lista, <b>com uma pausa</b> entre as partes:<br><b>cliente João, carro Gol branco, placa ABC1D23, para-choque dianteiro 650, capô 200, farol direito 480</b></div>
+    </div>
+    <div class="card">
+      <div class="h">O que você falou (pode corrigir ou digitar)</div>
+      <textarea id="texto" placeholder="O texto aparece aqui enquanto você fala."></textarea>
+      <div class="linha"><input type="checkbox" id="cont"><label for="cont">Ouvir sem parar (teste se o celular repete trechos)</label></div>
+    </div>
   </div>
-  <label class="l">Peças e serviços</label>
-  <div id="itens"></div>
-  <button type="button" class="btn w" id="add">+ Adicionar item</button>
-  <div class="tot"><span>Total</span><b id="total">R$ 0,00</b></div>
-  <label class="l">Validade</label>
-  <div class="seg" id="val"><button type="button" data-d="3">3 dias</button><button type="button" data-d="7" class="on">7 dias</button><button type="button" data-d="15">15 dias</button><button type="button" data-d="30">30 dias</button></div>
-  <div class="g2">
-    <div><label class="l" for="oficina">Nome da oficina</label><input type="text" id="oficina" placeholder="Opcional"></div>
-    <div><label class="l" for="resp">Responsável</label><input type="text" id="resp" placeholder="Opcional"></div>
+  <div class="btns" style="grid-template-columns:1fr 1.6fr"><button type="button" class="btn" id="limpar">Limpar</button><button type="button" class="btn p" id="organizar">Organizar orçamento</button></div>
+  <div class="wrap" style="margin-top:8px"><div class="card">
+    <details>
+      <summary>Relatório do teste da voz</summary>
+      <div class="dica" style="margin-top:8px">Depois de testar, toque em Copiar e me mande o texto.</div>
+      <div class="rel" id="rel"></div>
+      <button type="button" class="btn w" id="copiar">Copiar relatório</button>
+    </details>
+  </div></div>
+</div>
+
+<!-- TELA 2: conferir -->
+<div class="tela" id="t2">
+  <div class="top"><button type="button" class="back" id="voltar1" aria-label="Voltar">‹</button><div><div class="ttl">Confira o orçamento</div><div class="sub">Corrija o que precisar antes de gerar a imagem</div></div></div>
+  <div class="wrap">
+    <div class="card"><div class="h">Cliente e veículo</div>
+      <div class="row2" style="margin-bottom:6px"><div class="f"><label for="cliente">Cliente</label><input type="text" id="cliente"></div><div class="f"><label for="tel">Telefone</label><input type="tel" id="tel"></div></div>
+      <div class="row2"><div class="f"><label for="veic">Veículo</label><input type="text" id="veic"></div><div class="f"><label for="placa">Placa</label><input type="text" id="placa"></div></div>
+    </div>
+    <div class="card"><div class="h">Itens do orçamento</div>
+      <div id="itens"></div>
+      <div class="aviso" id="avisoFalta"></div>
+      <button type="button" class="add" id="add">+ Adicionar item</button>
+      <div class="tot"><span>Total</span><b id="total">R$ 0,00</b></div>
+    </div>
+    <div class="card"><div class="h">Validade</div>
+      <div class="seg" id="val"><button type="button" data-d="3">3 dias</button><button type="button" data-d="7" class="on">7 dias</button><button type="button" data-d="15">15 dias</button><button type="button" data-d="30">30 dias</button></div>
+    </div>
+    <div class="card"><div class="h">O que você falou</div><div class="fala" id="fala"></div></div>
+    <div class="card"><details><summary>Mais opções (só no teste)</summary>
+      <div class="row2 eq" style="margin-top:8px"><div class="f"><label for="oficina">Nome da oficina</label><input type="text" id="oficina"></div><div class="f"><label for="resp">Responsável</label><input type="text" id="resp"></div></div>
+      <div class="f" style="margin-top:6px"><label for="obs">Observações</label><textarea id="obs" style="min-height:50px;font-size:13px"></textarea></div>
+    </details></div>
   </div>
-  <label class="l" for="obs">Observações</label>
-  <textarea id="obs" style="min-height:56px" placeholder="Opcional"></textarea>
-  <div class="rowb"><button type="button" class="btn p w" id="gerar">Gerar imagem</button></div>
+  <div class="btns"><button type="button" class="btn" id="novo">Falar de novo</button><button type="button" class="btn p" id="gerar">Gerar imagem</button></div>
 </div>
 
-<div class="card" id="cardImg" style="display:none">
-  <p class="h">3. Imagem para o cliente</p>
-  <img id="img" alt="Orçamento gerado">
-  <div class="rowb"><button type="button" class="btn" id="baixar">Baixar</button><button type="button" class="btn p" id="compartilhar">Compartilhar</button></div>
+<!-- TELA 3: imagem -->
+<div class="tela" id="t3">
+  <div class="top"><button type="button" class="back" id="voltar2" aria-label="Voltar">‹</button><div><div class="ttl">Orçamento pronto</div><div class="sub">Imagem que vai para o cliente</div></div></div>
+  <div class="wrap"><div class="card"><img id="img" alt="Orçamento gerado"></div></div>
+  <div class="btns"><button type="button" class="btn" id="baixar">Baixar</button><button type="button" class="btn p" id="compartilhar">Compartilhar</button></div>
 </div>
 
-<div class="card">
-  <details>
-    <summary>Relatório do teste da voz</summary>
-    <p class="dica" style="margin-top:8px">Depois de testar, toque em Copiar e me mande o texto.</p>
-    <div class="rel" id="rel"></div>
-    <button type="button" class="btn w" id="copiar">Copiar relatório</button>
-  </details>
-</div>
 </div>
 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
+function tela(n){ ["t1","t2","t3"].forEach(t => $(t).classList.toggle("on", t === "t" + n)); window.scrollTo(0,0); }
 
 /* ============ números falados e valores ============ */
 const NW = {zero:0,um:1,uma:1,dois:2,duas:2,"três":3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,trezentas:300,quatrocentos:400,quatrocentas:400,quinhentos:500,quinhentas:500,seiscentos:600,seiscentas:600,setecentos:700,setecentas:700,oitocentos:800,oitocentas:800,novecentos:900,novecentas:900};
@@ -129,7 +151,7 @@ function palavrasParaNumeros(texto){
     let total = 0, cur = 0;
     ws.forEach(x => { if(x === "mil"){ total += (cur || 1) * 1000; cur = 0; } else cur += NW[x]; });
     const valor = total + cur, prox = j + 1 < tk.length ? base(tk[j+1]) : "";
-    const ultimo = tk[j], pont = (ultimo.match(/[.,;:!?]+$/) || [""])[0];
+    const pont = (tk[j].match(/[.,;:!?]+$/) || [""])[0];
     if(valor >= 10 || prox === "reais" || prox === "real") out.push(String(valor) + pont);
     else for(let k = i; k <= j; k++) out.push(tk[k]);
     i = j;
@@ -177,9 +199,9 @@ function organizar(texto){
       if(d.length >= 10 && d.length <= 11){ r.telefone = d.length === 11 ? "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7) : "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6); }
       p = p.replace(m[0]," ").trim();
     }
-    if((m = p.match(/\bplaca\s*(?:é)?\s*([a-z0-9\s-]{6,14})/i))){
+    if((m = p.match(/\bplaca\s*(?:é)?\s*((?:[a-z0-9][\s-]?){7})/i))){
       const pl = m[1].replace(/[^a-z0-9]/gi,"").toUpperCase();
-      if(/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(pl.slice(0,7))){ r.placa = pl.slice(0,7); p = p.replace(m[0]," ").trim(); }
+      if(/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(pl)){ r.placa = pl; p = p.replace(m[0]," ").trim(); }
     }
     if((m = p.match(/\bcliente\s+(?:é\s+|se chama\s+|chamado\s+)?([a-zà-ú]+(?:\s+(?!placa|telefone|celular|carro|ve[ií]culo|modelo|whatsapp)[a-zà-ú]+){0,2})/i))){
       r.cliente = titulo(m[1]); p = p.replace(m[0]," ").trim();
@@ -214,7 +236,7 @@ function organizar(texto){
 function criarLinha(nome, valor){
   const d = document.createElement("div"); d.className = "it";
   const n = document.createElement("input"); n.type = "text"; n.placeholder = "Peça ou serviço"; n.value = nome || "";
-  const v = document.createElement("input"); v.type = "text"; v.inputMode = "decimal"; v.className = "v"; v.placeholder = "0,00"; v.value = valor == null ? "" : fmt(valor);
+  const v = document.createElement("input"); v.type = "text"; v.inputMode = "decimal"; v.className = "v"; v.placeholder = "Falta o valor"; v.value = valor == null ? "" : fmt(valor);
   const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label","Remover");
   d.append(n, v, x);
   const att = () => { d.classList.toggle("warn", parseValor(v.value) === null); somar(); };
@@ -222,49 +244,85 @@ function criarLinha(nome, valor){
   v.addEventListener("input", att);
   v.addEventListener("blur", () => { const k = parseValor(v.value); if(k !== null) v.value = fmt(k); att(); });
   x.addEventListener("click", () => { d.remove(); somar(); });
-  $("itens").appendChild(d); att();
+  $("itens").appendChild(d); d.classList.toggle("warn", parseValor(v.value) === null);
   return d;
 }
 function somar(){
   let t = 0, falta = 0;
   document.querySelectorAll("#itens .it").forEach(d => { const k = parseValor(d.children[1].value); if(k === null) falta++; else t += k; });
   $("total").textContent = brl(t);
-  let av = $("avisoFalta");
-  if(!av){ av = document.createElement("div"); av.id = "avisoFalta"; av.className = "aviso"; $("itens").after(av); }
-  av.textContent = falta ? (falta === 1 ? "1 item sem valor. Toque e digite o valor." : falta + " itens sem valor. Toque e digite o valor.") : "";
+  $("avisoFalta").textContent = falta ? "O app não inventa preço. Toque e digite o valor." + (falta > 1 ? " (" + falta + " itens sem valor)" : "") : "";
   return t;
 }
-function aplicar(r){
-  if(r.cliente) $("cliente").value = r.cliente;
-  if(r.telefone) $("tel").value = r.telefone;
-  if(r.veiculo) $("veic").value = r.veiculo;
-  if(r.placa) $("placa").value = r.placa;
-  if(r.obs) $("obs").value = r.obs;
+const escHtml = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function destacar(texto, r){
+  const agulhas = [];
+  if(r.cliente) agulhas.push("cliente " + r.cliente.split(" ")[0]);
+  r.itens.forEach(i => { if(i.nome) agulhas.push(i.nome); if(i.valor !== null) agulhas.push(String(Math.round(i.valor))); });
+  const limpas = agulhas.filter(a => a && a.length > 1).sort((a,b) => b.length - a.length).map(a => a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  if(!limpas.length) return escHtml(texto);
+  const re = new RegExp("(" + limpas.join("|") + ")", "gi");
+  return texto.split(re).map((parte,i) => i % 2 ? "<b>" + escHtml(parte) + "</b>" : escHtml(parte)).join("");
+}
+function aplicar(r, texto){
+  $("cliente").value = r.cliente; $("tel").value = r.telefone; $("veic").value = r.veiculo; $("placa").value = r.placa; $("obs").value = r.obs;
   $("itens").innerHTML = "";
   r.itens.forEach(i => criarLinha(i.nome, i.valor));
   if(!r.itens.length) criarLinha("", null);
   somar();
+  $("fala").innerHTML = texto.trim() ? "“" + destacar(texto.trim(), r) + "”" : "";
 }
 $("add").addEventListener("click", () => { const d = criarLinha("", null); d.children[0].focus(); });
-$("organizar").addEventListener("click", () => { aplicar(organizar($("texto").value)); $("cliente").scrollIntoView({behavior:"smooth", block:"start"}); });
-$("limpar").addEventListener("click", () => { $("texto").value = ""; confirmado = ""; });
-document.querySelectorAll("#val button").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("#val button").forEach(x => x.classList.toggle("on", x === b)); }));
+$("organizar").addEventListener("click", () => { const tx = $("texto").value; aplicar(organizar(tx), tx); tela(2); });
+$("limpar").addEventListener("click", () => { $("texto").value = ""; $("status").textContent = "Toque em Gravar e fale o orçamento."; });
+$("voltar1").addEventListener("click", () => tela(1));
+$("novo").addEventListener("click", () => { $("texto").value = ""; tela(1); setTimeout(iniciarVoz, 200); });
+document.querySelectorAll("#val button").forEach(b => b.addEventListener("click", () => document.querySelectorAll("#val button").forEach(x => x.classList.toggle("on", x === b))));
 
 /* ============ voz ============ */
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
 let reconhecedor = null, escutando = false, confirmado = "";
-const log = {inicios:0, resultados:0, finais:0, repetidos:0, erros:[], primeiroTexto:null, ultimoFinal:"", inicioEm:0, fim:[], permissao:"não consultada"};
+const log = {inicios:0, resultados:0, finais:0, repetidos:0, erros:[], primeiroTexto:null, ultimoFinal:"", inicioEm:0, permissao:"não consultada", mic:"não testado", politica:"não verificada"};
+function politicaPermite(){
+  try{
+    const pp = document.permissionsPolicy || document.featurePolicy;
+    if(pp && typeof pp.allowsFeature === "function"){ const ok = pp.allowsFeature("microphone"); log.politica = ok ? "permite" : "BLOQUEIA"; return ok; }
+  }catch(e){}
+  log.politica = "não informada"; return true;
+}
 if(navigator.permissions && navigator.permissions.query){
-  navigator.permissions.query({name:"microphone"}).then(s => { log.permissao = s.state; s.onchange = () => { log.permissao = s.state; relatorio(); }; relatorio(); }).catch(() => { log.permissao = "não informada pelo navegador"; relatorio(); });
+  navigator.permissions.query({name:"microphone"}).then(s => { log.permissao = s.state; s.onchange = () => { log.permissao = s.state; relatorio(); }; relatorio(); }).catch(() => { log.permissao = "não informada"; relatorio(); });
+}
+function status(html){ $("status").innerHTML = html; }
+function ajuda(html){ const a = $("ajuda"); a.innerHTML = html || ""; a.style.display = html ? "block" : "none"; }
+const AJUDA_PERMISSAO = "<b>Como liberar o microfone</b><br>• <b>No Chrome:</b> toque no cadeado ao lado do endereço &gt; Permissões &gt; Microfone &gt; Permitir.<br>• <b>No app instalado:</b> segure o ícone do app &gt; Informações do app &gt; Permissões &gt; Microfone &gt; Permitir.<br>Depois feche e abra de novo e toque em Gravar.";
+async function pedirMicrofone(){
+  if(!politicaPermite()){ log.mic = "bloqueado pela regra do site"; return {ok:false, motivo:"politica"}; }
+  if(!window.isSecureContext){ log.mic = "página não segura"; return {ok:false, motivo:"insegura"}; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ log.mic = "sem getUserMedia"; return {ok:true, semapi:true}; }
+  try{
+    const s = await navigator.mediaDevices.getUserMedia({audio:true});
+    s.getTracks().forEach(t => t.stop());
+    log.mic = "liberado"; return {ok:true};
+  }catch(e){ log.mic = "erro: " + e.name; return {ok:false, motivo:e.name}; }
 }
 function parar(){ escutando = false; $("mic").classList.remove("on"); $("mic").textContent = "Gravar"; }
-function iniciarVoz(){
-  if(!Rec){ $("status").innerHTML = '<span class="bad">Este navegador não tem reconhecimento de voz.</span> Anote isso no relatório.'; log.erros.push("sem suporte"); relatorio(); return; }
+async function iniciarVoz(){
+  ajuda("");
+  if(!Rec){ log.erros.push("sem suporte"); status('<span class="bad">Este navegador não tem reconhecimento de voz.</span><br>Anote isso no relatório.'); relatorio(); return; }
+  status("Pedindo acesso ao microfone...");
+  const mic = await pedirMicrofone();
+  if(!mic.ok){
+    const msg = {politica:"Este site está bloqueando o microfone por uma regra de segurança do próprio site. Não é problema do seu celular.", insegura:"O microfone só funciona em página segura (https).", NotAllowedError:"O microfone está bloqueado para este site ou app.", NotFoundError:"Não encontrei um microfone neste aparelho.", NotReadableError:"Outro app está usando o microfone. Feche-o e tente de novo.", SecurityError:"O navegador não permitiu o uso do microfone aqui."}[mic.motivo] || ("Não foi possível acessar o microfone (" + mic.motivo + ").");
+    log.erros.push("microfone: " + mic.motivo); status('<span class="bad">' + msg + '</span>');
+    if(mic.motivo === "NotAllowedError" || mic.motivo === "SecurityError") ajuda(AJUDA_PERMISSAO);
+    relatorio(); return;
+  }
   const antes = $("texto").value.trim();
   confirmado = antes ? antes.replace(/[,\s]+$/,"") + ", " : "";
   reconhecedor = new Rec(); reconhecedor.lang = "pt-BR"; reconhecedor.interimResults = true; reconhecedor.continuous = $("cont").checked;
   log.inicios++; log.inicioEm = Date.now(); log.primeiroTexto = null;
-  reconhecedor.onstart = () => { escutando = true; $("mic").classList.add("on"); $("mic").textContent = "Parar"; $("status").textContent = "Ouvindo... fale agora."; relatorio(); };
+  reconhecedor.onstart = () => { escutando = true; $("mic").classList.add("on"); $("mic").textContent = "Parar"; status("Ouvindo... fale agora."); relatorio(); };
   reconhecedor.onresult = ev => {
     let parcial = "";
     for(let i = ev.resultIndex; i < ev.results.length; i++){
@@ -275,8 +333,7 @@ function iniciarVoz(){
         log.finais++;
         const norm = tx.trim().toLowerCase();
         if(norm && norm === log.ultimoFinal) log.repetidos++;
-        log.ultimoFinal = norm;
-        confirmado += tx.trim() + ", ";
+        log.ultimoFinal = norm; confirmado += tx.trim() + ", ";
       } else parcial += tx;
     }
     $("texto").value = (confirmado + parcial).trim();
@@ -284,16 +341,17 @@ function iniciarVoz(){
   };
   reconhecedor.onerror = ev => {
     log.erros.push(ev.error);
-    const msg = {"not-allowed":"O microfone foi bloqueado. Permita o microfone nas configurações.","service-not-allowed":"O serviço de voz não está permitido neste app.","no-speech":"Não ouvi nada. Tente de novo mais perto do celular.","audio-capture":"Não achei um microfone.","network":"Sem internet para reconhecer a voz.","language-not-supported":"Idioma não suportado."}[ev.error] || ("Erro: " + ev.error);
-    $("status").innerHTML = '<span class="bad">' + msg + '</span>'; parar(); relatorio();
+    const msg = {"not-allowed":"O reconhecimento de voz foi bloqueado.","service-not-allowed":"O serviço de voz não está permitido neste navegador ou app.","no-speech":"Não ouvi nada. Fale mais perto do celular e tente de novo.","audio-capture":"Não achei um microfone.","network":"Sem internet para reconhecer a voz.","language-not-supported":"Idioma não suportado."}[ev.error] || ("Erro: " + ev.error);
+    status('<span class="bad">' + msg + '</span>');
+    if(ev.error === "not-allowed" || ev.error === "service-not-allowed") ajuda(AJUDA_PERMISSAO);
+    parar(); relatorio();
   };
-  reconhecedor.onend = () => { log.fim.push(Date.now() - log.inicioEm); parar(); if($("texto").value.trim() && !log.erros.length) $("status").textContent = "Pronto. Confira o texto e toque em Organizar."; relatorio(); };
-  try{ reconhecedor.start(); }catch(e){ log.erros.push("start: " + e.message); $("status").textContent = "Não foi possível iniciar o microfone."; relatorio(); }
+  reconhecedor.onend = () => { parar(); if($("texto").value.trim() && !log.erros.length) status("Pronto. Confira o texto e toque em Organizar orçamento."); relatorio(); };
+  try{ reconhecedor.start(); }catch(e){ log.erros.push("start: " + e.message); status('<span class="bad">Não foi possível iniciar o reconhecimento de voz.</span>'); relatorio(); }
 }
 $("mic").addEventListener("click", () => { if(escutando){ try{ reconhecedor.stop(); }catch(e){} } else iniciarVoz(); });
 
 /* ============ imagem do orçamento ============ */
-function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function desenhar(ctx, D){
   const W = 1240, M = 40, CW = W - 2*M, OR = "#3a3a3a", ES = "#111", LN = "#d9d9d9";
   const f = (t,p) => (p ? p + " " : "") + t + "px Arial";
@@ -352,7 +410,7 @@ function lerFormulario(){
   return {cliente:$("cliente").value.trim(), tel:$("tel").value.trim(), placa:$("placa").value.trim().toUpperCase(), veic:$("veic").value.trim(), oficina:$("oficina").value.trim(), resp:$("resp").value.trim(), obs:$("obs").value.trim(), itens, data:dd(hoje), validade:dd(fim), dias};
 }
 let blobAtual = null;
-function gerarImagem(){
+$("gerar").addEventListener("click", () => {
   const D = lerFormulario();
   const falta = D.itens.filter(i => i.valor === null).length;
   if(falta && !confirm(falta + (falta === 1 ? " item está sem valor" : " itens estão sem valor") + ". Gerar mesmo assim? Eles sairão como \"A combinar\".")) return;
@@ -360,9 +418,9 @@ function gerarImagem(){
   const H = Math.ceil(desenhar(m.getContext("2d"), D));
   const c = document.createElement("canvas"); c.width = 1240; c.height = H;
   const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,1240,H); desenhar(x, D);
-  c.toBlob(b => { blobAtual = b; const url = URL.createObjectURL(b); $("img").src = url; $("img").style.display = "block"; $("cardImg").style.display = "block"; $("cardImg").scrollIntoView({behavior:"smooth", block:"start"}); }, "image/jpeg", .92);
-}
-$("gerar").addEventListener("click", gerarImagem);
+  c.toBlob(b => { blobAtual = b; $("img").src = URL.createObjectURL(b); tela(3); }, "image/jpeg", .92);
+});
+$("voltar2").addEventListener("click", () => tela(2));
 $("baixar").addEventListener("click", () => { if(!blobAtual) return; const a = document.createElement("a"); a.href = URL.createObjectURL(blobAtual); a.download = "orcamento-teste.jpg"; document.body.appendChild(a); a.click(); a.remove(); });
 $("compartilhar").addEventListener("click", async () => {
   if(!blobAtual) return;
@@ -377,21 +435,26 @@ $("compartilhar").addEventListener("click", async () => {
 /* ============ relatório do teste ============ */
 function relatorio(){
   const instalado = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-  const linhas = [
+  let iframe = false; try{ iframe = window.self !== window.top; }catch(e){ iframe = true; }
+  $("rel").textContent = [
     "Página: " + location.host,
     "Navegador: " + navigator.userAgent,
     "Aberto como app instalado: " + (instalado ? "sim" : "não (navegador)"),
+    "Dentro de outra página (iframe): " + (iframe ? "sim" : "não"),
+    "Página segura (https): " + (window.isSecureContext ? "sim" : "NÃO"),
     "Reconhecimento de voz disponível: " + (Rec ? "sim" : "NÃO"),
+    "Regra do site para o microfone: " + log.politica,
     "Permissão do microfone: " + log.permissao,
+    "Teste do microfone: " + log.mic,
     "Vezes que toquei em Gravar: " + log.inicios,
     "Pedaços de texto recebidos: " + log.resultados + " (finais: " + log.finais + ")",
     "Tempo até o primeiro texto: " + (log.primeiroTexto === null ? "—" : log.primeiroTexto + " ms"),
     "Trechos repetidos seguidos: " + log.repetidos,
     "Erros: " + (log.erros.length ? log.erros.join(", ") : "nenhum"),
     "Compartilhar imagem: " + (log.compartilhou || "não testado")
-  ];
-  $("rel").textContent = linhas.join("\n");
+  ].join("\n");
 }
+politicaPermite();
 $("copiar").addEventListener("click", async () => {
   relatorio();
   try{ await navigator.clipboard.writeText($("rel").textContent); $("copiar").textContent = "Copiado!"; }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'financeiro-v4';
+const CACHE_NAME = 'financeiro-v5';
 const urlsToCache = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {

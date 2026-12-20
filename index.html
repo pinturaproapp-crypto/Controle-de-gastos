@@ -149,6 +149,22 @@ details summary{cursor:pointer;font-weight:700;font-size:12px;color:var(--muted)
 const $ = id => document.getElementById(id);
 let tt = null;
 function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2200); }
+function confirmar(msg){
+  return new Promise(resolve => {
+    const fundo = document.createElement("div"); fundo.className = "modal";
+    const caixa = document.createElement("div"); caixa.className = "modal-box";
+    const texto = document.createElement("div"); texto.className = "dica"; texto.style.color = "var(--text)"; texto.textContent = msg;
+    const linha = document.createElement("div"); linha.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px";
+    const cancelar = document.createElement("button"); cancelar.type = "button"; cancelar.className = "btn"; cancelar.textContent = "Cancelar";
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn p"; ok.textContent = "OK";
+    linha.append(cancelar, ok); caixa.append(texto, linha); fundo.appendChild(caixa); document.body.appendChild(fundo);
+    const fechar = v => { fundo.remove(); resolve(v); };
+    cancelar.addEventListener("click", () => fechar(false));
+    ok.addEventListener("click", () => fechar(true));
+    fundo.addEventListener("click", e => { if(e.target === fundo) fechar(false); });
+    ok.focus();
+  });
+}
 function tela(n){ ["t1","t2"].forEach(t => $(t).classList.toggle("on", t === "t" + n)); window.scrollTo(0,0); }
 
 /* ============ números falados e valores ============ */
@@ -205,7 +221,7 @@ function limpaNome(s){
   return primeira(s.trim());
 }
 function organizar(texto){
-  const r = {cliente:"",telefone:"",placa:"",veiculo:"",itens:[],obs:""};
+  const r = {cliente:"",telefone:"",placa:"",veiculo:"",cor:"",itens:[],obs:""};
   let t = palavrasParaNumeros(String(texto || "")).replace(/\s+/g," ").trim();
   if(!t) return r;
   t = t.replace(/(\d),(\d{1,2})(?!\d)/g,"$1§$2");
@@ -309,6 +325,7 @@ function aplicar(r, texto){
   if(r.cliente) $("cliente").value = r.cliente;
   if(r.telefone) $("tel").value = r.telefone;
   if(r.veiculo) $("veic").value = r.veiculo;
+  if(r.cor) $("cor").value = r.cor;
   if(r.placa){ $("placa").value = r.placa; buscaPlaca(); }
   if(r.obs){ $("obs").value = r.obs; obsPrev(); }
   $("itens").innerHTML = "";
@@ -318,7 +335,91 @@ function aplicar(r, texto){
   $("fala").innerHTML = texto.trim() ? "“" + destacar(texto.trim(), r) + "”" : "";
 }
 $("add").addEventListener("click", () => { const d = criarLinha("", null); d.children[0].focus(); });
-$("organizar").addEventListener("click", () => { const tx = $("texto").value; aplicar(organizar(tx), tx); tela(2); });
+
+/* ============ IA grátis sem chave (interpreta o texto falado) ============ */
+async function interpretarIA(texto){
+  const sistema = [
+    "Você interpreta a fala de um orçamento de funilaria e pintura e devolve SOMENTE um JSON válido, sem markdown, sem explicação, exatamente neste formato:",
+    '{"cliente":"","telefone":"","placa":"","veiculo":"","cor":"","itens":[{"nome":"","valor":null}],"obs":""}',
+    "Regras:",
+    "- A pessoa fala só os dados, sem dizer o nome dos campos. Classifique cada dado no campo certo pela ordem e pelo contexto.",
+    '- Exemplo: "João Silva q1w2e3r4 6789901234 Corola Porta Dianteira 2000" deve virar {"cliente":"João Silva","telefone":"6789901234","placa":"Q1W2E3R4","veiculo":"Corolla","cor":"","itens":[{"nome":"Porta dianteira","valor":2000}],"obs":""}.',
+    "- Preencha exatamente o que foi falado. Corrija só a grafia de veículo conhecido (Corola = Corolla). Placa sempre em maiúsculas, sem espaços nem hífen, do jeito que foi falada mesmo fora do padrão.",
+    "- Telefone: só os dígitos falados, sem inventar DDD.",
+    "- Cada peça ou serviço com seu valor vira um item. Valor é número (2000, 650.5). Se a pessoa não falou o valor do item, valor é null. NUNCA invente valor, nome, placa, telefone, veículo ou cor.",
+    "- Campo não falado fica vazio (\"\"). Itens não falados: lista vazia [].",
+    "- Observações e prazo falados vão em obs."
+  ].join("\n");
+  const servicos = [
+    {url:"https://ai-gateway.kilo.ai/api/v1/chat/completions", modelo:"kilo-auto/free"},
+    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", modelo:"gpt-oss-20b"}
+  ];
+  for(const s of servicos){
+    const ctrl = ("AbortController" in window) ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+    try{
+      const resp = await fetch(s.url, {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model:s.modelo, temperature:0, messages:[{role:"system",content:sistema},{role:"user",content:texto}]}),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if(timer) clearTimeout(timer);
+      if(!resp.ok) continue;
+      const dados = await resp.json();
+      const conteudo = dados && dados.choices && dados.choices[0] && dados.choices[0].message ? dados.choices[0].message.content : "";
+      const ini = String(conteudo || "").indexOf("{"), fim = String(conteudo || "").lastIndexOf("}");
+      if(ini < 0 || fim <= ini) continue;
+      const j = JSON.parse(String(conteudo).slice(ini, fim + 1));
+      if(!j || typeof j !== "object") continue;
+      const txt = v => (v == null ? "" : String(v).trim());
+      const itens = Array.isArray(j.itens) ? j.itens.filter(i => i && txt(i.nome)).map(i => ({
+        nome: txt(i.nome),
+        valor: (typeof i.valor === "number" && isFinite(i.valor)) ? i.valor : parseValor(i.valor)
+      })) : [];
+      return {
+        cliente: txt(j.cliente),
+        telefone: txt(j.telefone),
+        placa: txt(j.placa).toUpperCase().replace(/[^A-Z0-9]/g,""),
+        veiculo: txt(j.veiculo),
+        cor: txt(j.cor),
+        itens,
+        obs: txt(j.obs)
+      };
+    }catch(e){ if(timer) clearTimeout(timer); }
+  }
+  return null;
+}
+$("organizar").addEventListener("click", async () => {
+  const tx = $("texto").value;
+  const regras = organizar(tx);
+  if(!tx.trim()){ aplicar(regras, tx); tela(2); return; }
+  const btn = $("organizar"), rotulo = btn.textContent;
+  btn.disabled = true; btn.textContent = "Entendendo com IA..."; status("Entendendo com IA...");
+  let ia = null;
+  try{ ia = await interpretarIA(tx); }catch(e){ ia = null; }
+  btn.disabled = false; btn.textContent = rotulo;
+  if(ia){
+    const r = {
+      cliente: ia.cliente || regras.cliente,
+      telefone: ia.telefone || regras.telefone,
+      placa: ia.placa || regras.placa,
+      veiculo: ia.veiculo || regras.veiculo,
+      cor: ia.cor || regras.cor || "",
+      itens: ia.itens.length ? ia.itens : regras.itens,
+      obs: ia.obs || regras.obs
+    };
+    r.itens.forEach((item, i) => {
+      if(item.valor === null && regras.itens[i] && regras.itens[i].valor !== null) item.valor = regras.itens[i].valor;
+    });
+    aplicar(r, tx);
+    status("Preenchido pela IA. Confira o orçamento.");
+  }else{
+    aplicar(regras, tx);
+    status("A IA não respondeu. Preenchido pelas regras.");
+  }
+  tela(2);
+});
 $("limpar1").addEventListener("click", () => { $("texto").value = ""; status("Toque em Gravar e fale o orçamento."); });
 $("voltar1").addEventListener("click", () => tela(1));
 $("novo").addEventListener("click", () => { $("texto").value = ""; tela(1); setTimeout(iniciarVoz, 200); });
@@ -378,7 +479,7 @@ function renderLista(){
     tx.append(b, sm);
     const bt = document.createElement("div"); bt.className = "bt";
     const a = document.createElement("button"); a.type = "button"; a.className = "ab1"; a.textContent = "Abrir"; a.addEventListener("click", () => abrirSalvo(s));
-    const e = document.createElement("button"); e.type = "button"; e.className = "ex"; e.textContent = "Excluir"; e.addEventListener("click", () => { if(confirm("Excluir este orçamento?")){ gravarSalvos(lerSalvos().filter(x => x.id !== s.id)); renderLista(); toast("Excluído!"); } });
+    const e = document.createElement("button"); e.type = "button"; e.className = "ex"; e.textContent = "Excluir"; e.addEventListener("click", async () => { if(await confirmar("Excluir este orçamento?")){ gravarSalvos(lerSalvos().filter(x => x.id !== s.id)); renderLista(); toast("Excluído!"); } });
     bt.append(a, e); d.append(tx, bt); box.appendChild(d);
   });
 }
@@ -392,7 +493,7 @@ function abrirSalvo(s){
   tela(2);
 }
 $("aSalvar").addEventListener("click", salvar);
-$("aLimpar").addEventListener("click", () => { if(confirm("Os dados preenchidos serão apagados. Limpar o orçamento?")){ ultimaPlaca = ""; limparFormulario(); toast("Limpo!"); } });
+$("aLimpar").addEventListener("click", async () => { if(await confirmar("Os dados preenchidos serão apagados. Limpar o orçamento?")){ ultimaPlaca = ""; limparFormulario(); toast("Limpo!"); } });
 
 /* ============ voz (fala contínua, sem precisar ativar nada) ============ */
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -541,7 +642,7 @@ function desenhar(ctx, D, logo){
 async function gerarBlob(){
   const d = lerDados();
   const falta = d.itens.filter(i => i.valor === null).length;
-  if(falta && !confirm(falta + (falta === 1 ? " item está sem valor" : " itens estão sem valor") + ". Continuar mesmo assim? Eles sairão como \"A combinar\".")) return null;
+  if(falta && !(await confirmar(falta + (falta === 1 ? " item está sem valor" : " itens estão sem valor") + ". Continuar mesmo assim? Eles sairão como \"A combinar\"."))) return null;
   const perfil = lerPerfil(), logo = perfil.foto ? await ld(perfil.foto) : null;
   const hoje = new Date(), fim = new Date(Date.now() + d.dias*86400000), dd = x => String(x.getDate()).padStart(2,"0") + "/" + String(x.getMonth()+1).padStart(2,"0") + "/" + x.getFullYear();
   const D = Object.assign({}, d, {numero:atual.numero, shopNome:perfil.nome, hora:String(hoje.getHours()).padStart(2,"0") + ":" + String(hoje.getMinutes()).padStart(2,"0"), validade:dd(fim)});

@@ -220,9 +220,119 @@ function limpaNome(s){
   }while(s !== ant);
   return primeira(s.trim());
 }
+/* Placa e telefone são detectados no texto falado ANTES de qualquer interpretação.
+   Sequência colada de letras+números (q1w2e3r4) é UMA placa inteira: nunca vira
+   itens (Q=1, W=2...). Sequência de 8+ dígitos é telefone inteiro, nunca item. */
+const MODELOS = {corola:"Corolla",corolla:"Corolla",onix:"Onix","ônix":"Onix",hb20:"HB20",gol:"Gol",polo:"Polo",civic:"Civic",hilux:"Hilux",strada:"Strada",uno:"Uno",palio:"Palio",fiesta:"Fiesta",ka:"Ka",fox:"Fox",voyage:"Voyage",saveiro:"Saveiro",prisma:"Prisma",cobalt:"Cobalt",spin:"Spin",cruze:"Cruze",tracker:"Tracker",ranger:"Ranger",amarok:"Amarok",frontier:"Frontier",toro:"Toro",renegade:"Renegade",compass:"Compass",duster:"Duster",sandero:"Sandero",kwid:"Kwid",logan:"Logan",argo:"Argo",mobi:"Mobi",cronos:"Cronos",pulse:"Pulse",fastback:"Fastback",versa:"Versa",kicks:"Kicks",march:"March",sentra:"Sentra",fit:"Fit",city:"City",hrv:"HR-V","hr-v":"HR-V",crv:"CR-V","cr-v":"CR-V",yaris:"Yaris",etios:"Etios",rav4:"RAV4",sw4:"SW4",pajero:"Pajero",outlander:"Outlander",asx:"ASX",tucson:"Tucson",ix35:"IX35",creta:"Creta",sportage:"Sportage",sorento:"Sorento",cerato:"Cerato",jetta:"Jetta",golf:"Golf",passat:"Passat",tiguan:"Tiguan",tcross:"T-Cross","t-cross":"T-Cross",nivus:"Nivus",virtus:"Virtus",up:"Up",astra:"Astra",vectra:"Vectra",celta:"Celta",corsa:"Corsa",montana:"Montana",agile:"Agile",classic:"Classic",siena:"Siena",linea:"Linea",punto:"Punto",bravo:"Bravo",fiorino:"Fiorino",ducato:"Ducato",sprinter:"Sprinter",parati:"Parati",santana:"Santana",toyota:"Toyota",honda:"Honda",chevrolet:"Chevrolet",volkswagen:"Volkswagen",vw:"VW",fiat:"Fiat",ford:"Ford",hyundai:"Hyundai",renault:"Renault",nissan:"Nissan",jeep:"Jeep",peugeot:"Peugeot",citroen:"Citroën","citroën":"Citroën",mitsubishi:"Mitsubishi",kia:"Kia",bmw:"BMW",mercedes:"Mercedes",audi:"Audi",volvo:"Volvo"};
+const CORES = ["branco","branca","preto","preta","prata","cinza","vermelho","vermelha","azul","verde","amarelo","amarela","laranja","marrom","bege","dourado","dourada","vinho","grafite","perolado","perolada","chumbo","gelo"];
+const NUM1 = {zero:"0",um:"1",uma:"1",dois:"2",duas:"2","três":"3",tres:"3",quatro:"4",cinco:"5",seis:"6",sete:"7",oito:"8",nove:"9"};
+const limpoTok = t => String(t).replace(/[^a-zA-Z0-9À-ú-]/g,"");
+function ehPlacaColada(c){
+  c = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(c.length < 5 || c.length > 8) return false;
+  const letras = (c.match(/[A-Z]/g) || []).length, digitos = (c.match(/\d/g) || []).length;
+  if(letras < 2 || digitos < 2) return false;
+  const prefixo = c.match(/^[A-Z]+/);
+  if(!prefixo || prefixo[0].length > 3) return false;
+  if(MODELOS[c.toLowerCase()]) return false;
+  return true;
+}
+function detectarDados(texto){
+  const tokens = String(texto || "").split(/\s+/).filter(Boolean);
+  const fora = new Set();
+  let placa = "", telefone = "";
+  const simples = t => {
+    const c = limpoTok(t).toLowerCase();
+    if(Object.prototype.hasOwnProperty.call(NUM1, c)) return NUM1[c];
+    if(/^[a-zà-ú]$/.test(c)) return c.toUpperCase();
+    if(/^\d$/.test(c)) return c;
+    return null;
+  };
+  for(let i = 0; i < tokens.length && !placa; i++){
+    const c = limpoTok(tokens[i]).toUpperCase().replace(/-/g,"");
+    if(ehPlacaColada(c)){ placa = c; fora.add(i); }
+  }
+  for(let i = 0; i < tokens.length && !placa; i++){
+    let j = i;
+    while(j < tokens.length && /^[a-zà-ú]\d$|^\d[a-zà-ú]$/i.test(limpoTok(tokens[j]))) j++;
+    if(j - i >= 3){
+      const cand = tokens.slice(i, Math.min(j, i + 4)).map(t => limpoTok(t)).join("").toUpperCase();
+      if(ehPlacaColada(cand)){ placa = cand; for(let k = i; k < Math.min(j, i + 4); k++) fora.add(k); }
+    }
+  }
+  for(let i = 0; i < tokens.length && !placa; i++){
+    if(!simples(tokens[i]) || !/^[A-ZÀ-Ú]$/.test(simples(tokens[i]))) continue;
+    const seq = [];
+    for(let k = i; k < tokens.length && seq.length < 8; k++){
+      const s = simples(tokens[k]);
+      if(s === null) break;
+      seq.push(s);
+    }
+    const cand7 = seq.slice(0,7).join(""), cand8 = seq.slice(0,8).join("");
+    if(seq.length >= 7 && /^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(cand7)){ placa = cand7; for(let k = 0; k < 7; k++) fora.add(i + k); }
+    else if(seq.length >= 8 && ehPlacaColada(cand8) && (cand8.match(/[A-Z]/g) || []).length >= 3){ placa = cand8; for(let k = 0; k < 8; k++) fora.add(i + k); }
+    else if(seq.length >= 7 && ehPlacaColada(cand7)){ placa = cand7; for(let k = 0; k < 7; k++) fora.add(i + k); }
+  }
+  for(let i = 0; i < tokens.length && !telefone; i++){
+    if(fora.has(i) || /[a-zà-ú]/i.test(tokens[i])) continue;
+    const d = tokens[i].replace(/\D/g,"");
+    if(d.length >= 8 && d.length <= 11){ telefone = d; fora.add(i); }
+  }
+  for(let i = 0; i < tokens.length && !telefone; i++){
+    if(fora.has(i)) continue;
+    let j = i;
+    while(j < tokens.length && !fora.has(j) && simples(tokens[j]) !== null && /^\d$/.test(simples(tokens[j]))) j++;
+    if(j - i >= 8){
+      const take = Math.min(j - i, 11);
+      telefone = tokens.slice(i, i + take).map(t => simples(t)).join("");
+      for(let k = i; k < i + take; k++) fora.add(k);
+    }
+  }
+  for(let i = 0; i < tokens.length && !telefone; i++){
+    if(fora.has(i) || /[a-zà-ú]/i.test(tokens[i])) continue;
+    let total = 0, j = i;
+    const grupos = [];
+    while(j < tokens.length && !fora.has(j) && !/[a-zà-ú]/i.test(tokens[j])){
+      const d = tokens[j].replace(/\D/g,"");
+      if(d.length < 2 || d.length > 5) break;
+      grupos.push(d); total += d.length; j++;
+      if(total >= 10) break;
+    }
+    if(grupos.length >= 2 && total >= 10 && total <= 11 &&
+       (grupos[0].length === 2 || grupos.length >= 3 || grupos[1].charAt(0) === "0")){
+      telefone = grupos.join("");
+      for(let k = i; k < j; k++) fora.add(k);
+    }
+  }
+  const textoLimpo = tokens.filter((t,i) => {
+    if(fora.has(i)) return false;
+    const rotulo = limpoTok(t).toLowerCase();
+    if(placa && rotulo === "placa") return false;
+    if(telefone && ["telefone","celular","whatsapp","zap"].indexOf(rotulo) >= 0) return false;
+    return true;
+  }).join(" ")
+    .replace(/\s+([,;.])/g,"$1").replace(/([,;])(\s*[,;])+/g,"$1").replace(/\s+/g," ").trim();
+  return {placa, telefone, textoLimpo};
+}
+function itemValido(item, placa, telefone){
+  const nome = String(item && item.nome || "").trim();
+  if(!nome) return false;
+  if(!/[a-zà-ú]{3,}/i.test(nome)) return false;
+  const colado = nome.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(placa && (colado === placa || (colado.length <= 3 && placa.indexOf(colado) >= 0))) return false;
+  if(telefone && item.valor !== null && item.valor !== undefined &&
+     String(Math.round(Number(item.valor))) === telefone) return false;
+  return true;
+}
+const filtrarItens = (itens, placa, telefone) =>
+  (Array.isArray(itens) ? itens : []).filter(i => itemValido(i, placa, telefone));
+const corrigirVeiculo = v => String(v || "").split(/\s+/).filter(Boolean)
+  .map(w => MODELOS[w.toLowerCase()] || titulo(w)).join(" ");
 function organizar(texto){
   const r = {cliente:"",telefone:"",placa:"",veiculo:"",cor:"",itens:[],obs:""};
-  let t = palavrasParaNumeros(String(texto || "")).replace(/\s+/g," ").trim();
+  const det = detectarDados(texto);
+  r.placa = det.placa; r.telefone = det.telefone;
+  let t = palavrasParaNumeros(det.textoLimpo).replace(/\s+/g," ").trim();
   if(!t) return r;
   t = t.replace(/(\d),(\d{1,2})(?!\d)/g,"$1§$2");
   const pecas = t.split(/[,;]\s*|\.\s+/).map(p => p.replace(/§/g,",").trim()).filter(Boolean);
@@ -231,14 +341,18 @@ function organizar(texto){
     if((m = p.match(/^(?:observa[cç][aã]o|obs|prazo)\b[:\s]*(.*)$/i))){ r.obs += (r.obs ? " " : "") + (m[1] || p); return; }
     if((m = p.match(/\b(?:telefone|celular|whatsapp|zap)\s*(?:é|numero|número)?\s*([\d\s().-]{8,})/i))){
       const d = m[1].replace(/\D/g,"");
-      if(d.length >= 10 && d.length <= 11){ r.telefone = d.length === 11 ? "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7) : "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6); }
+      if(!r.telefone && d.length >= 8 && d.length <= 11) r.telefone = d;
       p = p.replace(m[0]," ").trim();
     }
     if((m = p.match(/\bplaca\s*(?:é)?\s*((?:[a-z0-9][\s-]?){7})/i))){
       const pl = m[1].replace(/[^a-z0-9]/gi,"").toUpperCase();
-      if(/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(pl)){ r.placa = pl; p = p.replace(m[0]," ").trim(); }
+      if(/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(pl)){ if(!r.placa) r.placa = pl; p = p.replace(m[0]," ").trim(); }
     }
-    if((m = p.match(/\bcliente\s+(?:é\s+|se chama\s+|chamado\s+)?([a-zà-ú]+(?:\s+(?!placa|telefone|celular|carro|ve[ií]culo|modelo|whatsapp)[a-zà-ú]+){0,2})/i))){
+    if((m = p.match(/\bcor\s*(?:é\s+)?([a-zà-ú]+)/i)) && CORES.indexOf(m[1].toLowerCase()) >= 0){
+      if(!r.cor) r.cor = titulo(m[1]);
+      p = p.replace(m[0]," ").trim();
+    }
+    if((m = p.match(/\bcliente\s+(?:é\s+|se chama\s+|chamado\s+)?([a-zà-ú]+(?:\s+(?!placa|telefone|celular|carro|ve[ií]culo|modelo|whatsapp|para|capô|capo|porta|farol|lanterna|teto|tampa|pintura|polimento|funilaria|vidro|lateral|grade|friso|retrovisor|paralama|soleira|coluna|spoiler)[a-zà-ú]+){0,2})/i))){
       r.cliente = titulo(m[1]); p = p.replace(m[0]," ").trim();
     }
     if((m = p.match(/\b(?:carro|ve[ií]culo|modelo)\s+(?:é\s+)?(.+)$/i))){
@@ -246,12 +360,47 @@ function organizar(texto){
       const baixo = v.toLowerCase(); let corte = v.length;
       SERV.forEach(w => { const k = baixo.indexOf(w); if(k >= 0 && k < corte) corte = k; });
       v = v.slice(0, corte).trim();
-      if(v){ r.veiculo = titulo(v); p = p.replace(m[0].slice(0, m[0].length - m[1].length + corte)," ").trim(); }
+      if(v){ r.veiculo = corrigirVeiculo(v); p = p.replace(m[0].slice(0, m[0].length - m[1].length + corte)," ").trim(); }
     }
     p = p.replace(/\s+/g," ").trim();
     if(!p) return;
-    if(/^(placa|carro|ve[ií]culo|modelo|marca)\b/i.test(p)) return;
-    if(!r.veiculo && !r.itens.length && p.split(" ").length <= 4 && !temServ(p) && !/\b(reais|real|r\$)\b/i.test(p) && /^[^\d]*(?:\b(?:19|20)\d{2}\b)?[^\d]*$/.test(p)){ r.veiculo = titulo(p); return; }
+    if(/^(placa|telefone|celular|whatsapp|zap|cliente|carro|ve[ií]culo|modelo|marca|cor)[:\s]*$/i.test(p)) return;
+    const palavras = p.split(" ");
+    if(palavras.length <= 4 && !temServ(p) && !/\b(reais|real|r\$)\b/i.test(p) &&
+       /^[^\d]*(?:\b(?:19|20)\d{2}\b)?[^\d]*$/.test(p)){
+      const baixas = palavras.map(w => w.toLowerCase().replace(/[^a-zà-ú0-9-]/g,""));
+      const idxModelo = baixas.findIndex(w => MODELOS[w]);
+      const idxCor = baixas.findIndex(w => CORES.indexOf(w) >= 0);
+      if(idxCor >= 0 && palavras.length === 1 && !r.cor){ r.cor = titulo(p); return; }
+      if(idxModelo >= 0 && !r.veiculo){
+        if(idxCor >= 0 && !r.cor) r.cor = titulo(palavras[idxCor]);
+        r.veiculo = corrigirVeiculo(palavras.filter((w,i) => i !== idxCor).join(" "));
+        return;
+      }
+      if(!/\d/.test(p)){
+        if(!r.cliente && !r.itens.length){ r.cliente = titulo(p); return; }
+        if(!r.veiculo){ r.veiculo = corrigirVeiculo(p); return; }
+      }
+    }
+    if(temServ(p)){
+      const idxServ = palavras.findIndex(w => SERV.indexOf(w.toLowerCase().replace(/[^a-zà-ú-]/g,"")) >= 0);
+      if(idxServ > 0){
+        const antes = palavras.slice(0, idxServ);
+        const baixas = antes.map(w => w.toLowerCase().replace(/[^a-zà-ú0-9-]/g,""));
+        const idxModelo = baixas.findIndex(w => MODELOS[w]);
+        const idxCor = baixas.findIndex(w => CORES.indexOf(w) >= 0);
+        if(idxModelo >= 0 && (!r.cliente || !r.veiculo)){
+          if(!r.cliente && idxModelo > 0) r.cliente = titulo(antes.slice(0, idxModelo).join(" "));
+          if(idxCor >= 0 && !r.cor) r.cor = titulo(antes[idxCor]);
+          if(!r.veiculo) r.veiculo = corrigirVeiculo(antes.slice(idxModelo).filter((w,i) => idxModelo + i !== idxCor).join(" "));
+          p = palavras.slice(idxServ).join(" ");
+        }else if(!r.cliente && antes.length <= 3 && antes.every(w => /^[a-zà-ú]+$/i.test(w)) &&
+                 !antes.some(w => /^(troca|reparo|conserto|serviço|servico|orçamento|orcamento|valor|total)$/i.test(w))){
+          r.cliente = titulo(antes.join(" "));
+          p = palavras.slice(idxServ).join(" ");
+        }
+      }
+    }
     const ms = [...p.matchAll(REGEX_PRECO)];
     if(!ms.length){ const nome = limpaNome(p); if(nome) r.itens.push({nome, valor:null}); return; }
     let pos = 0;
@@ -265,6 +414,16 @@ function organizar(texto){
     const resto = limpaNome(p.slice(pos));
     if(resto) r.itens.push({nome:resto, valor:null});
   });
+  if(r.cliente && !r.veiculo){
+    const partes = r.cliente.split(" ");
+    const idxModelo = partes.findIndex((w,i) => i > 0 && MODELOS[w.toLowerCase()]);
+    if(idxModelo > 0){
+      r.veiculo = corrigirVeiculo(partes.slice(idxModelo).join(" "));
+      r.cliente = partes.slice(0, idxModelo).join(" ");
+    }
+  }
+  if(r.veiculo) r.veiculo = corrigirVeiculo(r.veiculo);
+  r.itens = filtrarItens(r.itens, r.placa, r.telefone);
   return r;
 }
 
@@ -338,12 +497,22 @@ $("add").addEventListener("click", () => { const d = criarLinha("", null); d.chi
 
 /* ============ IA grátis sem chave (interpreta o texto falado) ============ */
 async function interpretarIA(texto){
+  /* Placa e telefone saem do texto antes de ir para a IA: assim ela nem tem
+     como quebrar q1w2e3r4 em itens. Depois eles são forçados de volta. */
+  const det = detectarDados(texto);
+  if(!det.textoLimpo){
+    return {cliente:"",telefone:det.telefone,placa:det.placa,veiculo:"",cor:"",itens:[],obs:""};
+  }
   const sistema = [
     "Você interpreta a fala de um orçamento de funilaria e pintura e devolve SOMENTE um JSON válido, sem markdown, sem explicação, exatamente neste formato:",
     '{"cliente":"","telefone":"","placa":"","veiculo":"","cor":"","itens":[{"nome":"","valor":null}],"obs":""}',
     "Regras:",
     "- A pessoa fala só os dados, sem dizer o nome dos campos. Classifique cada dado no campo certo pela ordem e pelo contexto.",
-    '- Exemplo: "João Silva q1w2e3r4 6789901234 Corola Porta Dianteira 2000" deve virar {"cliente":"João Silva","telefone":"6789901234","placa":"Q1W2E3R4","veiculo":"Corolla","cor":"","itens":[{"nome":"Porta dianteira","valor":2000}],"obs":""}.',
+    "- REGRA DA PLACA, A MAIS IMPORTANTE: uma sequência colada de letras e números misturados, como q1w2e3r4, ABC1234 ou ABC1D23, é UMA placa inteira. NUNCA separe essa sequência em letras e números soltos. NUNCA transforme pedaços dela em itens ou produtos: é proibido gerar itens como {\"nome\":\"Q\",\"valor\":1}, {\"nome\":\"W\",\"valor\":2}, {\"nome\":\"E\",\"valor\":3} ou {\"nome\":\"R\",\"valor\":4}.",
+    "- Repito a regra da placa: q1w2e3r4 vai inteiro no campo placa, como \"Q1W2E3R4\", e não gera nenhum item. Os dígitos da placa nunca são valor de item. As letras da placa nunca são nome de item.",
+    "- Item é somente peça ou serviço de funilaria e pintura (porta, capô, para-choque, farol, lanterna, pintura, polimento...) com o valor falado para ela. Nome de item nunca é 1 ou 2 letras soltas.",
+    "- Sequência de 8 ou mais dígitos seguidos é um telefone inteiro. Nunca vira item nem valor de item.",
+    '- Exemplo completo: "João Silva q1w2e3r4 6789901234 Corola Porta Dianteira 2000" deve virar {"cliente":"João Silva","telefone":"6789901234","placa":"Q1W2E3R4","veiculo":"Corolla","cor":"","itens":[{"nome":"Porta dianteira","valor":2000}],"obs":""}. Nesse exemplo existe UM único item, Porta dianteira 2000. Nenhum item Q, W, E ou R.',
     "- Preencha exatamente o que foi falado. Corrija só a grafia de veículo conhecido (Corola = Corolla). Placa sempre em maiúsculas, sem espaços nem hífen, do jeito que foi falada mesmo fora do padrão.",
     "- Telefone: só os dígitos falados, sem inventar DDD.",
     "- Cada peça ou serviço com seu valor vira um item. Valor é número (2000, 650.5). Se a pessoa não falou o valor do item, valor é null. NUNCA invente valor, nome, placa, telefone, veículo ou cor.",
@@ -361,7 +530,7 @@ async function interpretarIA(texto){
       const resp = await fetch(s.url, {
         method:"POST",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({model:s.modelo, temperature:0, messages:[{role:"system",content:sistema},{role:"user",content:texto}]}),
+        body:JSON.stringify({model:s.modelo, temperature:0, messages:[{role:"system",content:sistema},{role:"user",content:det.textoLimpo}]}),
         signal: ctrl ? ctrl.signal : undefined
       });
       if(timer) clearTimeout(timer);
@@ -373,16 +542,29 @@ async function interpretarIA(texto){
       const j = JSON.parse(String(conteudo).slice(ini, fim + 1));
       if(!j || typeof j !== "object") continue;
       const txt = v => (v == null ? "" : String(v).trim());
-      const itens = Array.isArray(j.itens) ? j.itens.filter(i => i && txt(i.nome)).map(i => ({
+      /* Proteção depois da resposta, sem confiar só no prompt: placa e
+         telefone detectados na fala são forçados, e item que seja pedaço
+         da placa, 1-2 letras soltas ou valor do telefone é removido. */
+      const placaIA = txt(j.placa).toUpperCase().replace(/[^A-Z0-9]/g,"");
+      const placa = det.placa || (ehPlacaColada(placaIA) ? placaIA : "");
+      const telIA = txt(j.telefone).replace(/\D/g,"");
+      const telefone = det.telefone || (telIA.length >= 8 && telIA.length <= 11 ? telIA : "");
+      const campo = v => {
+        const s = txt(v), colado = s.toUpperCase().replace(/[^A-Z0-9]/g,"");
+        if(!s || colado === placa || colado === telefone) return "";
+        if(placa && colado.length <= 3 && placa.indexOf(colado) >= 0) return "";
+        return s;
+      };
+      const itens = filtrarItens(Array.isArray(j.itens) ? j.itens.filter(i => i && txt(i.nome)).map(i => ({
         nome: txt(i.nome),
         valor: (typeof i.valor === "number" && isFinite(i.valor)) ? i.valor : parseValor(i.valor)
-      })) : [];
+      })) : [], placa, telefone);
       return {
-        cliente: txt(j.cliente),
-        telefone: txt(j.telefone),
-        placa: txt(j.placa).toUpperCase().replace(/[^A-Z0-9]/g,""),
-        veiculo: txt(j.veiculo),
-        cor: txt(j.cor),
+        cliente: campo(j.cliente),
+        telefone,
+        placa,
+        veiculo: campo(j.veiculo) ? corrigirVeiculo(campo(j.veiculo)) : "",
+        cor: campo(j.cor),
         itens,
         obs: txt(j.obs)
       };
@@ -412,6 +594,11 @@ $("organizar").addEventListener("click", async () => {
     r.itens.forEach((item, i) => {
       if(item.valor === null && regras.itens[i] && regras.itens[i].valor !== null) item.valor = regras.itens[i].valor;
     });
+    const det = detectarDados(tx);
+    if(det.placa) r.placa = det.placa;
+    if(det.telefone) r.telefone = det.telefone;
+    r.itens = filtrarItens(r.itens, r.placa, r.telefone);
+    if(!r.itens.length) r.itens = filtrarItens(regras.itens, r.placa, r.telefone);
     aplicar(r, tx);
     status("Preenchido pela IA. Confira o orçamento.");
   }else{
